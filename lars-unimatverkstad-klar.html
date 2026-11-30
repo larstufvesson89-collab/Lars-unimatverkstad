@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#121417" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Lars Unimatverkstad" />
+  <title>Lars Unimatverkstad</title>
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <link id="apple-icon" rel="apple-touch-icon" href="" />
+  <style>
+    :root {
+      color-scheme: dark;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      --bg: #121417;
+      --surface: #1b1f24;
+      --surface-2: #242930;
+      --border: #323942;
+      --text: #f1f5f9;
+      --muted: #9aa5b4;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --ok: #22c55e;
+      --warn: #eab308;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+    html { scroll-padding-top: env(safe-area-inset-top, 0px); background: var(--bg); }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+    .app { max-width: 640px; margin: 0 auto; padding: 16px 16px 48px; display: flex; flex-direction: column; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; min-height: 44px; }
+    .brand { font-size: 1.2rem; font-weight: 700; letter-spacing: 0.01em; display: flex; align-items: center; gap: 8px; }
+    .badge { font-size: 0.72rem; font-weight: 600; color: var(--accent); background: var(--accent-soft); border: 1px solid rgba(245,158,11,0.35); padding: 2px 8px; border-radius: 999px; }
+    button { font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; cursor: pointer; transition: transform .06s ease, background .15s ease, border-color .15s ease; }
+    button:active { transform: scale(0.98); }
+    .btn-back { padding: 9px 14px; font-size: 0.92rem; font-weight: 600; background: var(--surface); }
+    .btn-primary { width: 100%; padding: 18px 20px; font-size: 1.12rem; font-weight: 700; background: var(--accent); color: #111315; border: none; border-radius: var(--radius); text-align: left; display: flex; align-items: center; justify-content: space-between; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary.secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-primary.secondary:hover { border-color: var(--accent); }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+    .card-title { font-size: 0.95rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; }
+    .field { margin-bottom: 14px; }
+    .field:last-child { margin-bottom: 0; }
+    label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; color: #e2e8f0; }
+    select { width: 100%; padding: 12px 14px; font: inherit; font-size: 1rem; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; }
+    .seg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .seg.three { grid-template-columns: repeat(3, 1fr); }
+    .seg button { padding: 12px 10px; font-weight: 600; font-size: 0.95rem; }
+    .seg button.active { background: var(--accent); color: #111315; border-color: var(--accent); font-weight: 700; }
+    .stepper { display: grid; grid-template-columns: 54px 1fr 54px; gap: 8px; align-items: center; }
+    .stepper button { height: 48px; font-size: 1.35rem; font-weight: 700; }
+    .stepper input { width: 100%; height: 48px; text-align: center; font-size: 1.1rem; font-weight: 700; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; }
+    .results-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .stat { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .stat-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 2px; }
+    .stat-value { font-size: 1.35rem; font-weight: 800; color: var(--text); }
+    .stat-sub { font-size: 0.78rem; color: var(--accent); margin-top: 2px; }
+    .metro-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+    .btn-action { padding: 11px 16px; font-weight: 700; font-size: 0.95rem; background: var(--accent); color: #111315; border: none; }
+    .btn-action.stop { background: var(--danger); color: #fff; }
+    .btn-ghost { padding: 10px 14px; font-size: 0.9rem; font-weight: 600; }
+    .pulse-dot { width: 18px; height: 18px; border-radius: 50%; background: var(--border); border: 2px solid #475569; flex-shrink: 0; }
+    .pulse-dot.beat { background: var(--accent); border-color: #fde68a; box-shadow: 0 0 14px var(--accent); }
+    .hint { font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+    .status-line { font-size: 0.88rem; margin-top: 8px; font-weight: 600; }
+    .status-ok { color: var(--ok); }
+    .status-warn { color: var(--warn); }
+    .status-err { color: var(--danger); }
+    .gear-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    .gear-item { text-align: left; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); }
+    .gear-item.recommended { border-color: var(--ok); box-shadow: inset 0 0 0 1px var(--ok); }
+    .gear-item.selected { background: var(--accent-soft); border-color: var(--accent); }
+    .gear-top { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.92rem; }
+    .gear-meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; margin-top: 10px; cursor: pointer; }
+    .check-row input { width: 18px; height: 18px; accent-color: var(--accent); }
+    svg.belt-svg { width: 100%; height: auto; background: #14181d; border: 1px solid var(--border); border-radius: 12px; margin-top: 10px; display: block; }
+  </style>
+</head>
+<body>
+  <div id="app" class="app"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="26" fill="#1b1f24"/><circle cx="64" cy="64" r="38" fill="none" stroke="#f59e0b" stroke-width="10"/><circle cx="64" cy="64" r="10" fill="#f59e0b"/></svg>`;
+        const iconUrl = "data:image/svg+xml;base64," + btoa(iconSvg);
+        const appleIcon = document.getElementById("apple-icon");
+        if (appleIcon) appleIcon.href = iconUrl;
+        const manifestObj = {
+          name: "Lars Unimatverkstad",
+          short_name: "Unimatverkstad",
+          start_url: ".",
+          display: "standalone",
+          background_color: "#121417",
+          theme_color: "#121417",
+          icons: [{ src: iconUrl, sizes: "128x128", type: "image/svg+xml" }]
+        };
+        const manifestLink = document.getElementById("pwa-manifest");
+        if (manifestLink) {
+          manifestLink.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj));
+        }
+      } catch (_) {}
+
+      const STORAGE_KEY = "lars_unimatverkstad_state_v1";
+
+      const MATERIALS = [
+        { id: "nylon", name: "Plast (Nylon)", vcTurn: 90, vcMill: 85, vcDrill: 55, fz: 0.05, docTurn: 0.6, docMill: 0.8, drillHint: "Snabb spånavgång, undvik överhettning." },
+        { id: "acetal", name: "Plast (Acetal / POM)", vcTurn: 110, vcMill: 100, vcDrill: 65, fz: 0.06, docTurn: 0.7, docMill: 0.9, drillHint: "Skarpa eggar, kyl med luft/tryckluft." },
+        { id: "alu", name: "Aluminium", vcTurn: 95, vcMill: 80, vcDrill: 45, fz: 0.035, docTurn: 0.5, docMill: 0.6, drillHint: "Förborra vid diameter > 5 mm." },
+        { id: "brass", name: "Mässing", vcTurn: 75, vcMill: 65, vcDrill: 40, fz: 0.03, docTurn: 0.4, docMill: 0.5, drillHint: "Minska matningen precis innan genombrott." },
+        { id: "bronze", name: "Brons", vcTurn: 50, vcMill: 45, vcDrill: 28, fz: 0.025, docTurn: 0.35, docMill: 0.4, drillHint: "Använd skärolja och backa ofta för spån." },
+        { id: "free_steel", name: "Automatstål", vcTurn: 42, vcMill: 36, vcDrill: 24, fz: 0.025, docTurn: 0.35, docMill: 0.4, drillHint: "Jämn handmatning och god smörjning." },
+        { id: "mild_steel", name: "Olegerat stål", vcTurn: 28, vcMill: 24, vcDrill: 16, fz: 0.02, docTurn: 0.25, docMill: 0.3, drillHint: "Förborra vid > 4 mm, kör med skärolja." },
+        { id: "cast_iron", name: "Gjutjärn", vcTurn: 26, vcMill: 22, vcDrill: 15, fz: 0.02, docTurn: 0.3, docMill: 0.35, drillHint: "Torr eller lätt smörjning; undvik att gnida." },
+        { id: "stainless", name: "Rostfritt stål", vcTurn: 18, vcMill: 15, vcDrill: 10, fz: 0.015, docTurn: 0.15, docMill: 0.2, drillHint: "Hård och jämn matning – låt aldrig skäret slira." },
+        { id: "silver_steel", name: "Silverstål", vcTurn: 22, vcMill: 18, vcDrill: 12, fz: 0.018, docTurn: 0.2, docMill: 0.25, drillHint: "Kör lågt varvtal med riklig skärolja." }
+      ];
+
+      // Trissor: a = spindel, b = mellan, c = motor. Spår 1–3. ratio = spindelvarv / motorvarv (källa: 4000 RPM motor)
+      const UNIMAT_GEARS = [
+        { id: "g1", code: "Växel 1", ratio: 365 / 4000, belts: [["a1", "b1"], ["b3", "c3"]], note: "a1–b1 · b3–c3" },
+        { id: "g2", code: "Växel 2", ratio: 685 / 4000, belts: [["a2", "b2"], ["b3", "c3"]], note: "a2–b2 · b3–c3" },
+        { id: "g3", code: "Växel 3", ratio: 850 / 4000, belts: [["a1", "b1"], ["b2", "c2"]], note: "a1–b1 · b2–c2" },
+        { id: "g4", code: "Växel 4", ratio: 1100 / 4000, belts: [["a3", "c3"]], note: "a3–c3" },
+        { id: "g5", code: "Växel 5", ratio: 2000 / 4000, belts: [["a1", "c1"]], note: "a1–c1" },
+        { id: "g6", code: "Växel 6", ratio: 2600 / 4000, belts: [["a3", "b3"], ["b2", "c2"]], note: "a3–b3 · b2–c2" },
+        { id: "g7", code: "Växel 7", ratio: 3750 / 4000, belts: [["a2", "b2"], ["b1", "c1"]], note: "a2–b2 · b1–c1" },
+        { id: "g8", code: "Växel 8", ratio: 6000 / 4000, belts: [["a3", "b3"], ["b1", "c1"]], note: "a3–b3 · b1–c1" }
+      ];
+
+      // Svarvens växellåda: originalvärden vid motor 5000 RPM full effekt
+      const LATHE_GEARS = [
+        { id: "l1", code: "Växel 1", ratio: 200 / 5000, belts: null, note: "BC1" },
+        { id: "l2", code: "Växel 2", ratio: 560 / 5000, belts: null, note: "BC2" },
+        { id: "l3", code: "Växel 3", ratio: 1500 / 5000, belts: null, note: "AC1" },
+        { id: "l4", code: "Växel 4", ratio: 4000 / 5000, belts: null, note: "AC2" }
+      ];
+
+      const MOTOR_MIN_RPM = 1000;
+
+      function defaultState() {
+        return {
+          view: "home",
+          op: "turn",
+          byOp: {
+            turn: { tool: "hss", mat: "brass", diam: 12, flutes: 1 },
+            mill: { tool: "hss", mat: "alu", diam: 6, flutes: 4 },
+            drill: { tool: "hss", mat: "mild_steel", diam: 4, flutes: 2 }
+          },
+          metroMult: 1,
+          syncMetroToGear: true,
+          includeSlowSpeed: false,
+          selectedGearId: null,
+          micPulseFactor: 7,
+          metroVolume: 60,
+          triT: "", triA: "", triB: "", triC: "",
+          indexGears: [],
+          indexOutput: null,
+          indexShafts: [],
+          manualMotorRpm: 2700
+        };
+      }
+
+      function loadState() {
+        const base = defaultState();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return base;
+          const parsed = JSON.parse(raw);
+          return {
+            ...base,
+            ...parsed,
+            byOp: {
+              turn: { ...base.byOp.turn, ...(parsed.byOp && parsed.byOp.turn) },
+              mill: { ...base.byOp.mill, ...(parsed.byOp && parsed.byOp.mill) },
+              drill: { ...base.byOp.drill, ...(parsed.byOp && parsed.byOp.drill) }
+            }
+          };
+        } catch (_) {
+          return base;
+        }
+      }
+
+      function saveState(s) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (_) {}
+      }
+
+      const state = loadState();
+
+      // --- Metronom ---
+      let audioCtx = null;
+      let metroTimer = null;
+      let metroRunning = false;
+      let metroIntervalMs = 600;
+
+      function ensureAudioCtx() {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+
+      function playClick() {
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const vol = Math.max(0, Math.min(100, Number(state.metroVolume)));
+          const peak = 0.7 * Math.pow(vol / 100, 2);
+          if (peak < 0.002) throw new Error("mute");
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(1050, now);
+          osc.frequency.exponentialRampToValueAtTime(420, now + 0.035);
+          gain.gain.setValueAtTime(peak, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.045);
+        } catch (_) {}
+        const dot = document.getElementById("metro-dot");
+        if (dot) {
+          dot.classList.add("beat");
+          setTimeout(() => dot && dot.classList.remove("beat"), 110);
+        }
+      }
+
+      function stopMetronome() {
+        metroRunning = false;
+        if (metroTimer) { clearInterval(metroTimer); metroTimer = null; }
+        const dot = document.getElementById("metro-dot");
+        if (dot) dot.classList.remove("beat");
+        const btn = document.getElementById("metro-toggle");
+        if (btn) {
+          btn.textContent = "Starta matningsklick";
+          btn.classList.remove("stop");
+        }
+      }
+
+      function startOrUpdateMetronome(intervalMs, forceRestart = false) {
+        const nextMs = Math.max(180, Math.min(4000, Math.round(intervalMs)));
+        if (!metroRunning) {
+          metroIntervalMs = nextMs;
+          return;
+        }
+        if (!forceRestart && metroTimer && nextMs === metroIntervalMs) return;
+        metroIntervalMs = nextMs;
+        if (metroTimer) clearInterval(metroTimer);
+        if (forceRestart) playClick();
+        metroTimer = setInterval(playClick, metroIntervalMs);
+      }
+
+      function toggleMetronome(intervalMs) {
+        if (metroRunning) {
+          stopMetronome();
+        } else {
+          ensureAudioCtx();
+          metroRunning = true;
+          const btn = document.getElementById("metro-toggle");
+          if (btn) {
+            btn.textContent = "Stoppa matningsklick";
+            btn.classList.add("stop");
+          }
+          startOrUpdateMetronome(intervalMs, true);
+        }
+      }
+
+      // --- Motorkalibrering ---
+      let micStream = null;
+      let micSource = null;
+      let micAnalyser = null;
+      let micRaf = null;
+      let micListening = false;
+      let micLocked = false;
+      let detectedMotorRpm = null;
+      let micStatusMsg = "Redo för lyssning på ZY6812 (400–3 800 RPM).";
+      let micStatusClass = "";
+
+      function stopMic() {
+        micListening = false;
+        if (micRaf) { cancelAnimationFrame(micRaf); micRaf = null; }
+        try { if (micSource) micSource.disconnect(); } catch (_) {}
+        micSource = null;
+        micAnalyser = null;
+        if (micStream) {
+          micStream.getTracks().forEach((t) => { try { t.stop(); } catch (_) {} });
+          micStream = null;
+        }
+        updateMicStatusUI();
+      }
+
+      function updateMicStatusUI() {
+        const el = document.getElementById("mic-status");
+        const rpmEl = document.getElementById("motor-rpm-readout");
+        if (el) {
+          el.textContent = micStatusMsg;
+          el.className = "status-line " + micStatusClass;
+        }
+        if (rpmEl) {
+          const val = micLocked && detectedMotorRpm ? detectedMotorRpm : (detectedMotorRpm || state.manualMotorRpm);
+          rpmEl.textContent = Math.round(val) + " RPM";
+        }
+      }
+
+      async function startMicCalibration() {
+        if (micListening) {
+          stopMic();
+          micStatusMsg = "Lyssning stoppad.";
+          micStatusClass = "";
+          updateMicStatusUI();
+          render();
+          return;
+        }
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          micStatusMsg = "Mikrofon stöds inte i denna webbläsare/förhandsgranskning. Använd manuell RPM nedan.";
+          micStatusClass = "status-warn";
+          render();
+          return;
+        }
+
+        try {
+          const ctx = ensureAudioCtx();
+          if (!ctx) throw new Error("Ingen AudioContext");
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+          });
+          micStream = stream;
+          micLocked = false;
+          micListening = true;
+
+          const source = ctx.createMediaStreamSource(stream);
+
+          const hp = ctx.createBiquadFilter();
+          hp.type = "highpass";
+          hp.frequency.value = 25;
+
+          const lp1 = ctx.createBiquadFilter();
+          lp1.type = "lowpass";
+          lp1.frequency.value = 850;
+          lp1.Q.value = 0.7;
+
+          const lp2 = ctx.createBiquadFilter();
+          lp2.type = "lowpass";
+          lp2.frequency.value = 850;
+          lp2.Q.value = 0.7;
+
+          const analyser = ctx.createAnalyser();
+          analyser.fftSize = 4096;
+          analyser.smoothingTimeConstant = 0.75;
+
+          source.connect(hp);
+          hp.connect(lp1);
+          lp1.connect(lp2);
+          lp2.connect(analyser);
+
+          micSource = source;
+          micAnalyser = analyser;
+
+          const bins = new Float32Array(analyser.frequencyBinCount);
+          const nyquist = ctx.sampleRate / 2;
+          const hzPerBin = nyquist / analyser.frequencyBinCount;
+
+          micStatusMsg = "● Lyssnar på ZY6812-signal...";
+          micStatusClass = "status-ok";
+          render();
+
+          const tick = () => {
+            if (!micListening || !micAnalyser) return;
+            micAnalyser.getFloatFrequencyData(bins);
+
+            const factor = state.micPulseFactor || 7;
+            const minRpm = 400;
+            const maxRpm = 3800;
+            const minHz = Math.max(25, (minRpm / 60) * factor);
+            const maxHz = Math.min(840, (maxRpm / 60) * factor);
+
+            let bestDb = -Infinity;
+            let bestHz = 0;
+            const startBin = Math.max(1, Math.floor(minHz / hzPerBin));
+            const endBin = Math.min(bins.length - 1, Math.ceil(maxHz / hzPerBin));
+
+            for (let i = startBin; i <= endBin; i++) {
+              if (bins[i] > bestDb) { bestDb = bins[i]; bestHz = i * hzPerBin; }
+            }
+
+            if (bestDb > -78 && bestHz > 0 && !micLocked) {
+              const rpm = (bestHz / factor) * 60;
+              const clampedRpm = Math.max(minRpm, Math.min(maxRpm, Math.round(rpm / 10) * 10));
+              detectedMotorRpm = clampedRpm;
+              if (state.manualMotorRpm !== clampedRpm) {
+                state.manualMotorRpm = clampedRpm;
+                saveState(state);
+              }
+              micStatusMsg = `● Låst på ZY6812-signal (${bestHz.toFixed(1)} Hz, ${factor}×)`;
+              micStatusClass = "status-ok";
+              updateMicStatusUI();
+              updateGearSectionUI();
+            } else if (!micLocked) {
+              micStatusMsg = "Lyssnar efter ZY6812 – håll telefonen nära motorn...";
+              micStatusClass = "status-warn";
+              updateMicStatusUI();
+            }
+
+            micRaf = requestAnimationFrame(tick);
+          };
+
+          micRaf = requestAnimationFrame(tick);
+        } catch (_) {
+          micListening = false;
+          micStatusMsg = "Kunde inte öppna mikrofonen (kontrollera behörighet). Justera motorns RPM manuellt nedan.";
+          micStatusClass = "status-err";
+          render();
+        }
+      }
+
+      // --- Beräkningar ---
+      function getMaterial(id) {
+        return MATERIALS.find((m) => m.id === id) || MATERIALS[3];
+      }
+
+      function fmtDelta(k) {
+        const d = Math.round((k - 1) * 100);
+        return (d > 0 ? "+" : "") + d + " %";
+      }
+
+      function computeMachining() {
+        const op = state.op;
+        const cfg = state.byOp[op];
+        const mat = getMaterial(cfg.mat);
+        const diam = Math.max(0.5, Number(cfg.diam) || 1);
+        const flutes = op === "turn" ? 1 : Math.max(1, Number(cfg.flutes) || (op === "mill" ? 4 : 2));
+
+        let baseVc = mat.vcTurn;
+        if (op === "mill") baseVc = mat.vcMill;
+        if (op === "drill") baseVc = mat.vcDrill;
+
+        const toolFactor = cfg.tool === "silver" ? 0.8 : 1.0;
+        const apRef = op === "turn" ? mat.docTurn : op === "mill" ? mat.docMill : 0;
+        const aeRef = op === "mill" ? diam * 0.5 : 0;
+        const apMax = op === "turn" ? Math.max(0.1, diam / 2) : 20;
+        const ap = op === "drill" ? 0 : Math.min(apMax, cfg.ap != null ? Number(cfg.ap) : apRef);
+        const ae = op === "mill" ? Math.min(diam, cfg.ae != null ? Number(cfg.ae) : aeRef) : 0;
+        let load = 1;
+        if (op === "turn") load = ap / apRef;
+        if (op === "mill") load = (ap / apRef) * (ae / aeRef);
+        const kv = Math.max(0.7, Math.min(1.15, Math.pow(load, -0.2)));
+        const kf = Math.max(0.5, Math.min(1.5, Math.pow(load, -0.5)));
+        const vc = baseVc * toolFactor * kv;
+
+        const rawRpm = (vc * 1000) / (Math.PI * diam);
+        const targetRpm = Math.max(100, Math.min(4500, Math.round(rawRpm / 10) * 10));
+
+        const doc = op === "drill" ? null : Number(ap.toFixed(2));
+
+        return {
+          op, tool: cfg.tool, mat, diam, flutes, vc: Number(vc.toFixed(1)), targetRpm, doc,
+          ae: Number(ae.toFixed(2)), load, kv, kf,
+          warn: load > 2.5 ? "Kraftigt snitt för en Unimat – risk för stopp och vibrationer. Ta flera lättare pass." : "",
+          feedPerTooth: mat.fz * kf
+        };
+      }
+
+      function getAvailableGears() {
+        return state.op === "turn" ? LATHE_GEARS : UNIMAT_GEARS;
+      }
+
+      function getActiveMotorRpm() {
+        return Number(state.manualMotorRpm) || 2700;
+      }
+
+      function gearPlan(g, targetRpm) {
+        const maxRpm = getActiveMotorRpm();
+        const need = targetRpm / g.ratio;
+        const motor = Math.max(MOTOR_MIN_RPM, Math.min(maxRpm, Math.round(need / 10) * 10));
+        const spindle = Math.round(motor * g.ratio);
+        return {
+          motor,
+          spindle,
+          pct: Math.round((motor / maxRpm) * 100),
+          feasible: need >= MOTOR_MIN_RPM - 5 && need <= maxRpm + 5,
+          diff: Math.abs(spindle - targetRpm)
+        };
+      }
+
+      function findRecommendedGear(targetRpm) {
+        const motorRpm = getActiveMotorRpm();
+        const gears = getAvailableGears();
+        let best = gears[0];
+        let bestKey = null;
+        for (const g of gears) {
+          const p = gearPlan(g, targetRpm);
+          // Nåbara växlar först (högst motor-%), annars den som kommer närmast målet
+          const key = p.feasible ? [0, -p.motor] : [1, p.diff];
+          if (!bestKey || key[0] < bestKey[0] || (key[0] === bestKey[0] && key[1] < bestKey[1])) {
+            bestKey = key;
+            best = g;
+          }
+        }
+        return { gear: best, spindleRpm: Math.round(motorRpm * best.ratio) };
+      }
+
+      function getSelectedOrRecommendedGear(targetRpm) {
+        const gears = getAvailableGears();
+        const rec = findRecommendedGear(targetRpm);
+        const chosen = gears.find((g) => g.id === state.selectedGearId) || rec.gear;
+        const motorRpm = getActiveMotorRpm();
+        return {
+          gear: chosen,
+          spindleRpm: Math.round(motorRpm * chosen.ratio),
+          recommendedId: rec.gear.id,
+          recommendedSpindleRpm: rec.spindleRpm
+        };
+      }
+
+      function computeMetronomeData(calc, gearInfo) {
+        const effectiveRpm = state.syncMetroToGear && gearInfo ? gearInfo.spindleRpm : calc.targetRpm;
+        const vf = effectiveRpm * calc.flutes * calc.feedPerTooth * state.metroMult;
+        const mmPerCrankRev = calc.op === "mill" ? 2 : 1;
+        const crankRpm = vf / mmPerCrankRev;
+
+        let pulseLabel = "1 klick = 1 helt vevvarv";
+        let pulsesPerMin = crankRpm;
+
+        if (crankRpm > 0 && crankRpm < 24) {
+          pulseLabel = "1 klick = 1/2 vevvarv (långsam matning)";
+          pulsesPerMin = crankRpm * 2;
+        } else if (crankRpm > 120) {
+          pulseLabel = "1 klick = 2 hela vevvarv";
+          pulsesPerMin = crankRpm / 2;
+        }
+
+        const clampedBpm = Math.max(15, Math.min(180, pulsesPerMin));
+        const intervalMs = (60 / clampedBpm) * 1000;
+
+        return {
+          effectiveRpm,
+          vf: vf.toFixed(1),
+          crankRpm: crankRpm.toFixed(1),
+          mmPerCrankRev,
+          pulseLabel,
+          bpm: Math.round(clampedBpm),
+          intervalMs
+        };
+      }
+
+      function renderBeltSvg(gear, spindleRpm, motorRpm) {
+        const cx = { a: 110, b: 230, c: 350 };
+        const half = { a: [42, 30, 18], b: [18, 30, 42], c: [42, 30, 18] };
+        const yTop = { 1: 44, 2: 80, 3: 116 };
+        const active = new Set(gear.belts.flat());
+
+        let belts = "";
+        gear.belts.forEach(([p, q]) => {
+          const lp = Number(p[1]);
+          const lq = Number(q[1]);
+          const x1 = cx[p[0]] + half[p[0]][lp - 1];
+          const x2 = cx[q[0]] - half[q[0]][lq - 1];
+          belts += `<line x1="${x1}" y1="${yTop[lp] + 17}" x2="${x2}" y2="${yTop[lq] + 17}" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" />`;
+        });
+
+        let pulleys = "";
+        ["a", "b", "c"].forEach((p) => {
+          [1, 2, 3].forEach((lv) => {
+            const h = half[p][lv - 1];
+            const on = active.has(p + lv);
+            pulleys += `<rect x="${cx[p] - h}" y="${yTop[lv]}" width="${h * 2}" height="34" rx="4" fill="${on ? "#3a2a08" : "#242930"}" stroke="${on ? "#f59e0b" : "#475569"}" stroke-width="${on ? 2 : 1.5}" />
+              <text x="${cx[p]}" y="${yTop[lv] + 17}" text-anchor="middle" dominant-baseline="central" fill="${on ? "#fde68a" : "#94a3b8"}" font-size="11" font-weight="700">${p}${lv}</text>`;
+          });
+        });
+
+        return `
+          <svg class="belt-svg" viewBox="0 0 460 190" role="img" aria-label="Remdiagram för Unimat DB/SL">
+            <text x="110" y="24" text-anchor="middle" fill="#9aa5b4" font-size="11" font-weight="700">A spindel ~${spindleRpm} RPM</text>
+            <text x="230" y="24" text-anchor="middle" fill="#9aa5b4" font-size="11" font-weight="700">B mellan</text>
+            <text x="350" y="24" text-anchor="middle" fill="#9aa5b4" font-size="11" font-weight="700">C motor ~${motorRpm} RPM</text>
+            ${belts}
+            ${pulleys}
+            <text x="230" y="178" text-anchor="middle" fill="#f1f5f9" font-size="11.5" font-weight="700">${gear.code}: ${gear.belts.map((b) => b.join("–")).join(" · ")}</text>
+          </svg>
+        `;
+      }
+
+      function triSvg(d, hi, vals) {
+        const t = (Math.max(5, Math.min(85, d)) * Math.PI) / 180;
+        const H = Math.min(130, 62 / Math.sin(t));
+        const x0 = 96, y0 = 80;
+        const x1 = x0 + H * Math.cos(t);
+        const y2 = y0 - H * Math.sin(t);
+        const on = "#f59e0b", off = "#64748b", txt = "#94a3b8";
+        const hO = hi.includes("o"), hA = hi.includes("a"), hH = hi.includes("h");
+        const q = Math.max(3, Math.min(9, (x1 - x0) * 0.8, (y0 - y2) * 0.8));
+        const ln = (xa, ya, xb, yb, h) => `<line x1="${xa}" y1="${ya}" x2="${xb}" y2="${yb}" stroke="${h ? on : off}" stroke-width="${h ? 4 : 2}" stroke-linecap="round" />`;
+        const tx = (x, y, s, h, a) => `<text x="${x}" y="${y}" text-anchor="${a}" fill="${h ? on : txt}" font-size="11" font-weight="700">${s}</text>`;
+        return `<svg class="belt-svg" viewBox="0 0 340 100" role="img" aria-label="Rätvinklig triangel med markerade sidor">
+          ${ln(x0, y0, x1, y0, hA)}${ln(x1, y0, x1, y2, hO)}${ln(x0, y0, x1, y2, hH)}
+          <path d="M ${x1 - q} ${y0} L ${x1 - q} ${y0 - q} L ${x1} ${y0 - q}" fill="none" stroke="${txt}" stroke-width="1.5" />
+          <path d="M ${x0 + 24} ${y0} A 24 24 0 0 0 ${x0 + 24 * Math.cos(t)} ${y0 - 24 * Math.sin(t)}" fill="none" stroke="#cbd5e1" stroke-width="1.5" />
+          ${tx(x0 + 30, y0 - 6, "θ" + (vals ? " " + vals.t : ""), false, "start")}
+          ${tx((x0 + x1) / 2, y0 + 15, "närliggande" + (vals ? " " + vals.a : ""), hA, "middle")}
+          ${tx(x1 + 7, (y0 + y2) / 2 + 4, "motstående" + (vals ? " " + vals.o : ""), hO, "start")}
+          ${tx((x0 + x1) / 2 - 5, (y0 + y2) / 2 - 6, "hypotenusa" + (vals ? " " + vals.h : ""), hH, "end")}
+        </svg>`;
+      }
+
+      function solveTriangle() {
+        const num = (s) => { const v = parseFloat(String(s).replace(",", ".")); return isFinite(v) && v > 0 ? v : null; };
+        const T = num(state.triT), A = num(state.triA), B = num(state.triB), C = num(state.triC);
+        const given = [T, A, B, C].filter((v) => v !== null).length;
+        if (given < 2) return { msg: "Fyll i två värden så räknas resten ut." };
+        if (given > 2) return { msg: "Fyll i exakt två värden. Rensa något fält." };
+        const rad = (d) => (d * Math.PI) / 180;
+        let t, a, b, c;
+        if (T !== null) {
+          if (T >= 90) return { msg: "Vinkeln måste vara mellan 0 och 90°." };
+          t = T;
+          if (A !== null) { a = A; b = a / Math.tan(rad(t)); c = a / Math.sin(rad(t)); }
+          else if (B !== null) { b = B; a = b * Math.tan(rad(t)); c = b / Math.cos(rad(t)); }
+          else { c = C; a = c * Math.sin(rad(t)); b = c * Math.cos(rad(t)); }
+        } else if (A !== null && B !== null) {
+          a = A; b = B; c = Math.hypot(a, b); t = (Math.atan2(a, b) * 180) / Math.PI;
+        } else if (A !== null && C !== null) {
+          if (A >= C) return { msg: "Hypotenusan måste vara längre än motstående sida." };
+          a = A; c = C; b = Math.sqrt(c * c - a * a); t = (Math.asin(a / c) * 180) / Math.PI;
+        } else {
+          if (B >= C) return { msg: "Hypotenusan måste vara längre än närliggande sida." };
+          b = B; c = C; a = Math.sqrt(c * c - b * b); t = (Math.acos(b / c) * 180) / Math.PI;
+        }
+        const known = (T !== null ? "t" : "") + (A !== null ? "o" : "") + (B !== null ? "a" : "") + (C !== null ? "h" : "");
+        return { t, a, b, c, known };
+      }
+
+      function renderTriOut() {
+        const r = solveTriangle();
+        if (r.msg) return `<div class="hint">${r.msg}</div>`;
+        const f3 = (v) => String(Number(v.toFixed(3))).replace(".", ",");
+        const f2 = (v) => String(Number(v.toFixed(2))).replace(".", ",");
+        const v = { t: f2(r.t) + "°", o: f3(r.a), a: f3(r.b), h: f3(r.c) };
+        return `
+          <div class="results-grid" style="margin-top:12px;">
+            <div class="stat"><div class="stat-label">Vinkel θ</div><div class="stat-value">${v.t}</div><div class="stat-sub">Andra vinkeln ${f2(90 - r.t)}°</div></div>
+            <div class="stat"><div class="stat-label">Hypotenusa</div><div class="stat-value">${v.h}</div></div>
+            <div class="stat"><div class="stat-label">Motstående</div><div class="stat-value">${v.o}</div></div>
+            <div class="stat"><div class="stat-label">Närliggande</div><div class="stat-value">${v.a}</div></div>
+          </div>
+          ${triSvg(r.t, r.known, v)}
+          <div class="hint">Orange sidor är de du angav, resten är uträknat. θ är vinkeln mellan närliggande sida och hypotenusan.</div>`;
+      }
+
+      function renderTriSolver() {
+        const inp = (id, label, key, ph) => `
+          <div>
+            <label for="${id}">${label}</label>
+            <input id="${id}" data-tri="${key}" type="text" inputmode="decimal" placeholder="${ph}" value="${String(state[key]).replace(/"/g, "&quot;")}" style="width:100%;height:46px;text-align:center;font-size:1.05rem;font-weight:700;color:var(--text);background:var(--surface-2);border:1px solid var(--border);border-radius:12px;" />
+          </div>`;
+        return `
+          <div class="card">
+            <div class="card-title">
+              <span>Triangelräknare</span>
+              <button type="button" class="btn-ghost" id="tri-clear">Rensa</button>
+            </div>
+            <div class="seg" style="gap:10px;">${inp("tri-t", "Vinkel θ (°)", "triT", "t.ex. 30")}${inp("tri-a", "Motstående", "triA", "mm")}</div>
+            <div class="seg" style="gap:10px;margin-top:10px;">${inp("tri-b", "Närliggande", "triB", "mm")}${inp("tri-c", "Hypotenusa", "triC", "mm")}</div>
+            <div class="hint">Rätvinklig triangel. Fyll i två värden: två sidor ger vinkeln, en vinkel och en sida ger övriga sidor.</div>
+            <div id="tri-out">${renderTriOut()}</div>
+          </div>`;
+      }
+
+      function renderTrig() {
+        return `
+          <div class="topbar">
+            <button class="btn-back" id="back-home">← Tillbaka</button>
+            <div class="brand">Trigonometri</div>
+          </div>
+          ${renderTriSolver()}
+        `;
+      }
+
+      let idxCache = { key: "", res: null };
+      let idxSel = { kind: null, value: null, alt: 0 };
+      let idxDivDraft = "";
+      let idxDegDraft = "";
+
+      // Beräknar alla körbara kugghjulståg: ingång -> (mellanaxlar med 2 hjul) -> spindel (1 hjul).
+      // M = antal tjänder på låshjulet för ett helt spindelvarv. Delning N kräver att N delar M.
+      function buildIndex(out, gears, K, budget0, skipDiv) {
+        const res = { byM: new Map(), divList: [], truncated: false };
+        if (out != null && gears.includes(out)) {
+          const others = gears.filter((g) => g !== out);
+          const used = new Set();
+          let budget = budget0;
+          res.byM.set(out, [{ solo: true, A0: null, L: out, extra: false, mids: [], out, M: out, score: 10 }]);
+          const rp = (z) => 0.4 * z;
+          const ro = (z) => 0.4 * (z + 2);
+          const chainOk = (A0, Lx, mids) => {
+            const drv = [A0, ...mids.map((m) => m[1])];
+            const dvn = [...mids.map((m) => m[0]), out];
+            const pDrv = [Lx, ...mids.map((m) => m[0])];
+            const pDvn = [...mids.map((m) => m[1]), null];
+            const shaftR = (j) => (j === 0 ? INPUT_D / 2 : j === drv.length ? SPINDLE_D / 2 : SHAFT_D / 2);
+            for (let j = 0; j < drv.length; j++) {
+              const d = rp(drv[j]) + rp(dvn[j]);
+              if (pDrv[j] != null && ro(pDrv[j]) + shaftR(j + 1) + CLEAR_MM > d) return false;
+              if (pDvn[j] != null && ro(pDvn[j]) + shaftR(j) + CLEAR_MM > d) return false;
+            }
+            // Nivåer: spindelhjulet sitter på nivå 1 och nivån alternerar längs kedjan.
+            // Hjul på samma nivå får inte nudda varandra, förutom det hjulpar som ska greppa in.
+            const k = drv.length - 1;
+            const lv = (j) => ((k - j) % 2 === 0 ? 1 : 2);
+            const xs = [0];
+            for (let j = 0; j < drv.length; j++) xs.push(xs[j] + rp(drv[j]) + rp(dvn[j]));
+            const axles = drv.map((a, j) => {
+              const g = {};
+              g[lv(j)] = a;
+              if (pDrv[j] != null) g[3 - lv(j)] = pDrv[j];
+              return g;
+            });
+            axles.push({ 1: out });
+            for (let i = 0; i < axles.length; i++) {
+              for (let j = i + 1; j < axles.length; j++) {
+                for (const lev of [1, 2]) {
+                  const gi = axles[i][lev];
+                  const gj = axles[j][lev];
+                  if (gi == null || gj == null) continue;
+                  if (j === i + 1 && lev === lv(i)) continue;
+                  if (ro(gi) + ro(gj) + CLEAR_MM > Math.abs(xs[j] - xs[i])) return false;
+                }
+              }
+            }
+            return true;
+          };
+          const finish = (A0, P, Q, mids) => {
+            const Qt = Q * out;
+            const k = mids.length;
+            const tryLock = (L, extra) => {
+              const num = L * Qt;
+              if (num % P) return;
+              const M = num / P;
+              if (M < 2) return;
+              if (!chainOk(A0, extra ? L : null, mids)) return;
+              const cfg = { A0, L, extra, mids, out, M, score: (2 + 2 * k + (extra ? 1 : 0)) * 10 + k };
+              let arr = res.byM.get(M);
+              if (!arr) { arr = []; res.byM.set(M, arr); }
+              if (arr.length < 6 || cfg.score < arr[arr.length - 1].score) {
+                arr.push(cfg);
+                arr.sort((a, b) => a.score - b.score);
+                if (arr.length > 6) arr.pop();
+              }
+            };
+            tryLock(A0, false);
+            for (const L of others) if (L > A0 && !used.has(L)) tryLock(L, true);
+          };
+          const rec = (A0, P, Q, mids, depth) => {
+            if (--budget < 0) { res.truncated = true; return; }
+            finish(A0, P, Q, mids);
+            if (depth >= K) return;
+            for (const b of others) {
+              if (used.has(b)) continue;
+              used.add(b);
+              for (const a of others) {
+                if (used.has(a)) continue;
+                used.add(a);
+                rec(A0, P * a, Q * b, [...mids, [b, a]], depth + 1);
+                used.delete(a);
+              }
+              used.delete(b);
+            }
+          };
+          for (const A0 of others) { used.add(A0); rec(A0, A0, 1, [], 0); used.delete(A0); }
+          const divSet = new Set();
+          for (const M of (skipDiv ? [] : res.byM.keys())) {
+            for (let d = 1; d * d <= M; d++) {
+              if (M % d) continue;
+              const e = M / d;
+              if (d >= 2 && d <= 360) divSet.add(d);
+              if (e >= 2 && e <= 360) divSet.add(e);
+            }
+          }
+          res.divList = [...divSet].sort((a, b) => a - b);
+        }
+        return res;
+      }
+
+      function computeIndexing() {
+        const out = state.indexOutput;
+        const gears = indexGearList();
+        const K = Math.min(3, indexShaftList().length);
+        const key = [out, gears.join(","), K].join("|");
+        if (idxCache.key === key && idxCache.res) return idxCache.res;
+        const res = buildIndex(out, gears, K, 2500000);
+        idxCache = { key, res };
+        return res;
+      }
+
+      let idxSug = { key: "", list: null };
+
+      function sugKey() {
+        return [idxSel.value, state.indexOutput, indexGearList().join(","), Math.min(3, indexShaftList().length)].join("|");
+      }
+
+      // Söker 1 (annars 2) nya kugghjul som gör delning N möjlig, inklusive axelspelskontrollen.
+      function suggestForDiv(N) {
+        const out = state.indexOutput;
+        const base = indexGearList();
+        const K = Math.min(3, indexShaftList().length);
+        const t0 = Date.now();
+        const num = (a, b) => a - b;
+        const hit = (gs, k, bud) => {
+          const r = buildIndex(out, gs, k, bud);
+          let best = null;
+          for (const [M, arr] of r.byM) if (M % N === 0 && (!best || arr[0].score < best.score)) best = arr[0];
+          return best;
+        };
+        const free = [];
+        for (let z = 12; z <= 110; z++) if (!base.includes(z) && z !== out) free.push(z);
+        const list = [];
+        let cut = false;
+        for (const z of free) {
+          if (Date.now() - t0 > 1200) { cut = true; break; }
+          const b = hit([...base, z].sort(num), Math.min(K, 2), 30000);
+          if (b) list.push({ gears: [z], cfg: b });
+        }
+        if (!list.length) {
+          outer: for (let i = 0; i < free.length; i++) {
+            for (let j = i + 1; j < free.length; j++) {
+              if (Date.now() - t0 > 2600) { cut = true; break outer; }
+              const b = hit([...base, free[i], free[j]].sort(num), Math.min(K, 1), 8000);
+              if (b) list.push({ gears: [free[i], free[j]], cfg: b });
+            }
+          }
+        }
+        list.sort((a, b) => a.cfg.score - b.cfg.score || a.gears[0] - b.gears[0]);
+        const top = list.slice(0, 5);
+        top.cut = cut;
+        return top;
+      }
+
+      function renderSuggestions() {
+        const sel = idxSel;
+        if (sel.kind !== "div") return "";
+        if (findForDiv(computeIndexing(), sel.value).length) return "";
+        let body;
+        if (idxSug.key !== sugKey()) {
+          body = `<p class="hint" style="margin-top:0;">Delning ${sel.value} går inte att göra med nuvarande kugghjul. Sök nya kugghjul (12–110 tänder) som löser det.</p><button type="button" class="btn-action" id="sug-go" style="margin-top:10px;">Föreslå kugghjul</button>`;
+        } else if (!idxSug.list.length) {
+          body = `<p class="hint" style="margin-top:0;">Hittade inga ett eller två nya kugghjul (12–110 tänder) som löser delning ${sel.value} med dina axlar. Prova att lägga till en axel.</p>${idxSug.list.cut ? `<p class="hint">Sökningen avbröts av tidsskäl.</p>` : ""}`;
+        } else {
+          const two = idxSug.list[0].gears.length === 2;
+          body = `<p class="hint" style="margin-top:0;">${two ? "Inget enskilt hjul räcker, förslagen kräver två nya." : "Ett nytt kugghjul räcker."} Enklaste först, med axelspelskontroll.</p>
+            ${idxSug.list.map((s) => {
+              const c = s.cfg;
+              const wheels = c.solo ? 1 : 2 + 2 * c.mids.length + (c.extra ? 1 : 0);
+              return `<div class="stat" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;">
+                <div>
+                  <div class="stat-value" style="font-size:1.1rem;">${s.gears.map((z) => z + " t").join(" + ")}</div>
+                  <div class="stat-sub">${wheels} hjul · ${c.mids.length} mellanaxlar · stega ${c.M / sel.value} tänder</div>
+                </div>
+                <button type="button" class="btn-action" data-sug-add="${s.gears.join(",")}">Lägg till</button>
+              </div>`;
+            }).join("")}
+            ${idxSug.list.cut ? `<p class="hint">Sökningen avbröts av tidsskäl, fler förslag kan finnas.</p>` : ""}`;
+        }
+        return `<div class="card"><div class="card-title"><span>Förslag på nya kugghjul</span></div>${body}</div>`;
+      }
+
+      let idxBest = { key: "", list: null };
+
+      function bestKey() {
+        return [state.indexOutput, indexGearList().join(","), Math.min(3, indexShaftList().length)].join("|");
+      }
+
+      // Väljer tre nya kugghjul (12–110 t) ett i taget så att antalet nåbara delningar (2–360) ökar mest.
+      function suggestBestGears() {
+        const out = state.indexOutput;
+        const K = Math.min(2, indexShaftList().length);
+        const t0 = Date.now();
+        let cur = indexGearList();
+        const base = buildIndex(out, cur, K, 15000, true);
+        const baseMs = [...base.byM.keys()];
+        const covered = new Set();
+        for (let N = 2; N <= 360; N++) for (const M of baseMs) if (M % N === 0) { covered.add(N); break; }
+        const steps = [];
+        let cut = false;
+        for (let s = 0; s < 3; s++) {
+          const remaining = [];
+          for (let N = 2; N <= 360; N++) if (!covered.has(N)) remaining.push(N);
+          if (!remaining.length) break;
+          let best = null;
+          for (let z = 12; z <= 110; z++) {
+            if (cur.includes(z) || z === out) continue;
+            if (Date.now() - t0 > 7000) { cut = true; break; }
+            const r = buildIndex(out, [...cur, z].sort((a, b) => a - b), K, 15000, true);
+            const ms = [...r.byM.keys()];
+            const gain = [];
+            for (const N of remaining) for (const M of ms) if (M % N === 0) { gain.push(N); break; }
+            if (!best || gain.length > best.gain.length) best = { z, gain };
+          }
+          if (!best || !best.gain.length) break;
+          cur = [...cur, best.z].sort((a, b) => a - b);
+          best.gain.forEach((N) => covered.add(N));
+          steps.push({ z: best.z, gain: best.gain, total: covered.size });
+          if (cut) break;
+        }
+        steps.cut = cut;
+        return steps;
+      }
+
+      function renderBestGears() {
+        let body;
+        if (idxBest.key !== bestKey()) {
+          body = `<p class="hint" style="margin-top:0;">Söker de tre nya kugghjul (12–110 tänder) som ger flest nya delningar, ett i taget. Det kan ta några sekunder.</p><button type="button" class="btn-action" id="best-go" style="margin-top:10px;">Beräkna bästa kugghjul</button>`;
+        } else if (!idxBest.list.length) {
+          body = `<p class="hint" style="margin-top:0;">Inga nya kugghjul ger fler delningar.</p>`;
+        } else {
+          const all = idxBest.list.map((s) => s.z).join(",");
+          body = `<p class="hint" style="margin-top:0;">Varje förslag räknas ihop med de föregående. Delningar från 2 till 360.</p>
+            ${idxBest.list.map((s, i) => `
+              <div class="stat" style="margin-top:8px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                  <div>
+                    <div class="stat-value" style="font-size:1.1rem;">${i + 1}. ${s.z} tänder</div>
+                    <div class="stat-sub">+${s.gain.length} nya delningar · totalt ${s.total} st</div>
+                  </div>
+                  <button type="button" class="btn-action" data-sug-add="${s.z}">Lägg till</button>
+                </div>
+                <div class="hint" style="margin-top:6px;">Nya: ${s.gain.slice(0, 30).join(", ")}${s.gain.length > 30 ? " … (+" + (s.gain.length - 30) + " till)" : ""}</div>
+              </div>`).join("")}
+            ${idxBest.list.length > 1 ? `<button type="button" class="btn-action" data-sug-add="${all}" style="margin-top:10px;width:100%;">Lägg till alla ${idxBest.list.length}</button>` : ""}
+            ${idxBest.list.cut ? `<p class="hint">Sökningen avbröts av tidsskäl, färre än tre förslag kan ha hittats.</p>` : ""}`;
+        }
+        return `<div class="card"><div class="card-title"><span>Bästa nya kugghjul</span></div>${body}</div>`;
+      }
+
+      function findForDiv(res, N) {
+        const list = [];
+        for (const [M, arr] of res.byM) if (M % N === 0) for (const c of arr) list.push({ ...c, n: M / N });
+        list.sort((a, b) => a.score - b.score || a.n - b.n);
+        return list.slice(0, 6);
+      }
+
+      function findForDeg(res, deg) {
+        const list = [];
+        for (const [M, arr] of res.byM) {
+          const n = Math.round((deg * M) / 360);
+          if (n < 1 || n >= M) continue;
+          const d = (n * 360) / M;
+          const err = Math.abs(d - deg);
+          for (const c of arr) list.push({ ...c, n, deg: d, err, errK: Math.round(err * 1e6) });
+        }
+        list.sort((a, b) => a.errK - b.errK || a.score - b.score);
+        return list.slice(0, 6);
+      }
+
+      function idxSvg(cfg) {
+        if (cfg.solo) {
+          return `<svg class="belt-svg" viewBox="0 0 340 170" role="img" aria-label="Spindelhjul låst direkt"><circle cx="170" cy="78" r="52" fill="#242930" stroke="#22c55e" stroke-width="2.5" /><path d="M 164 17 L 176 17 L 170 26 Z" fill="#f59e0b" /><text x="170" y="82" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">${cfg.out}</text><text x="170" y="160" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">Spindel</text></svg>`;
+        }
+        const names = ["Ingång", ...indexShaftList().slice(0, cfg.mids.length).map((s) => s.name), "Spindel"];
+        const axles = [{ gears: cfg.extra ? [cfg.L, cfg.A0] : [cfg.A0] }];
+        cfg.mids.forEach(([b, a]) => axles.push({ gears: [b, a] }));
+        axles.push({ gears: [cfg.out] });
+        const r = (z) => 0.4 * z;
+        const drivers = [cfg.A0, ...cfg.mids.map((m) => m[1])];
+        const driven = [...cfg.mids.map((m) => m[0]), cfg.out];
+        const xs = [0];
+        for (let j = 0; j < drivers.length; j++) xs.push(xs[j] + r(drivers[j]) + r(driven[j]));
+        const mr = axles.map((ax) => Math.max(...ax.gears.map(r)));
+        const minX = Math.min(...xs.map((x, j) => x - mr[j]));
+        const maxX = Math.max(...xs.map((x, j) => x + mr[j]));
+        const H = 2 * Math.max(...mr);
+        const s = Math.min(300 / (maxX - minX), 108 / H);
+        const ox = 20 - minX * s + (300 - (maxX - minX) * s) / 2;
+        const cy = 76;
+        let g = "";
+        axles.forEach((ax, j) => {
+          const cx = ox + xs[j] * s;
+          [...ax.gears].sort((a, b) => b - a).forEach((z, i, arr) => {
+            const rr = r(z) * s;
+            const isLock = j === 0 && z === cfg.L;
+            const isOut = j === axles.length - 1;
+            g += `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="#242930" stroke="${isLock ? "#f59e0b" : isOut ? "#22c55e" : "#64748b"}" stroke-width="${isLock || isOut ? 2.5 : 1.5}" />`;
+            if (isLock) g += `<path d="M ${cx - 6} ${cy - rr - 9} L ${cx + 6} ${cy - rr - 9} L ${cx} ${cy - rr} Z" fill="#f59e0b" />`;
+            g += `<text x="${cx}" y="${i === 0 && arr.length > 1 ? cy - rr + 13 : cy + 4}" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">${z}</text>`;
+          });
+          g += `<text x="${cx}" y="160" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">${escHtml(names[j])}</text>`;
+        });
+        drivers.forEach((z, j) => {
+          g += `<circle cx="${ox + (xs[j] + r(z)) * s}" cy="${cy}" r="3.5" fill="#f59e0b" />`;
+        });
+        return `<svg class="belt-svg" viewBox="0 0 340 170" role="img" aria-label="Kugghjulsorientering">${g}</svg>`;
+      }
+
+      function scrollOrient() {
+        const o = document.getElementById("idx-orient");
+        if (o) o.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function renderIndexResults() {
+        const out = state.indexOutput;
+        const gears = indexGearList();
+        const wrap = (t) => `<div class="card"><p class="hint" style="margin-top:0;">${t}</p></div>`;
+        if (out == null || !gears.includes(out)) return wrap("Markera ett kugghjul som spindel (output) för att se delningar och vinklar.");
+        const res = computeIndexing();
+        if (!res.byM.size) return wrap("Inga heltalsdelningar går att bygga med nuvarande kugghjul och axlar. Lägg till fler kugghjul eller axlar.");
+        const f4 = (v) => String(Number(v.toFixed(4))).replace(".", ",");
+        const f1 = (v) => String(Number(v.toFixed(1))).replace(".", ",");
+        const sel = idxSel;
+        const on = "background:var(--accent);color:#111315;border-color:var(--accent);";
+        const chips = res.divList.map((d) => `<button type="button" class="btn-ghost" data-idx-div="${d}" style="padding:8px 12px;${sel.kind === "div" && sel.value === d ? on : ""}">${d}</button>`).join("");
+        const finest = [...res.byM.keys()].sort((a, b) => b - a).slice(0, 6).map((M) => f4(360 / M) + "°").join(" · ");
+        const inCss = "width:100%;height:46px;text-align:center;font-size:1.05rem;font-weight:700;color:var(--text);background:var(--surface-2);border:1px solid var(--border);border-radius:12px;";
+        let detail = `<p class="hint" style="margin-top:0;">Välj en delning eller ange en vinkel ovan.</p>`;
+        if (sel.kind) {
+          const found = sel.kind === "div" ? findForDiv(res, sel.value) : findForDeg(res, sel.value);
+          if (!found.length) {
+            detail = `<p class="hint" style="margin-top:0;">${sel.kind === "div" ? "Delning " + sel.value + " går inte att åstadkomma med nuvarande kugghjul och axlar." : "Ingen vinkel hittades."}</p>`;
+          } else {
+            const ai = Math.min(sel.alt, found.length - 1);
+            const c = found[ai];
+            const shafts = indexShaftList();
+            const heading = sel.kind === "div"
+              ? `Delning ${sel.value}: ${f4(360 / sel.value)}° per steg`
+              : `Vinkel ${f4(c.deg)}°${c.err > 0.0005 ? " (närmast " + f4(sel.value) + "°, fel " + f4(c.err) + "°)" : " (exakt)"}`;
+            const kk = c.mids.length;
+            const lvA = (j) => ((kk - j) % 2 === 0 ? 1 : 2);
+            const lines = c.solo ? [`Spindel: ${c.out} t (spärren låser spindelhjulet direkt, inga mellanaxlar)`] : [
+              `Ingång: ${c.extra ? "låshjul " + c.L + " t (nivå " + (3 - lvA(0)) + ") och drivhjul " + c.A0 + " t (nivå " + lvA(0) + ")" : "kugghjul " + c.A0 + " t (nivå " + lvA(0) + ", låses här)"}`,
+              ...c.mids.map(([b, a], j) => `${escHtml(shafts[j] ? shafts[j].name : "Axel " + (j + 1))}: ingrepp ${b} t (nivå ${3 - lvA(j + 1)}), utåt ${a} t (nivå ${lvA(j + 1)})`),
+              `Spindel: ${c.out} t (nivå 1)`,
+              `Axelavstånd (mm): ${[c.A0, ...c.mids.map((m) => m[1])].map((z, j) => f1(0.4 * (z + [...c.mids.map((m) => m[0]), c.out][j]))).join(" · ")}`
+            ];
+            const alts = found.length > 1
+              ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">${found.map((x, i) => `<button type="button" class="btn-ghost" data-idx-alt="${i}" style="padding:8px 12px;${i === ai ? on : ""}">Alt ${i + 1} · ${x.solo ? 1 : 2 + 2 * x.mids.length + (x.extra ? 1 : 0)} hjul</button>`).join("")}</div>` : "";
+            detail = `
+              <div class="stat-value" style="font-size:1.1rem;">${heading}</div>
+              <div class="hint" style="margin-top:4px;">Stega fram <b>${c.n} tänder</b> på låshjulet (${c.L} t) per steg.</div>
+              ${alts}
+              ${idxSvg(c)}
+              <div class="hint">${lines.join("<br>")}</div>
+              <div class="hint">Orange spärr = låshjulet (bredaste på ingången). Grön ring = spindel. Prickar visar ingrepp. Axlarna flyttas i sidled så att hjulen ligger an mot varandra. Kontroll: hjul som delar axel får inte nå grannaxeln (axlar Ø20 mm, spindel Ø45 mm, 1 mm spel). Hjul på samma nivå får inte nudda varandra, utom det par som ska greppa in.</div>`;
+          }
+        }
+        return `
+          <div class="card">
+            <div class="card-title"><span>Delningar</span><span style="text-transform:none;">${res.divList.length} st (upp till 360)</span></div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">${chips}</div>
+            <div class="field" style="display:flex;gap:8px;align-items:flex-end;margin-top:12px;">
+              <div style="flex:1;">
+                <label for="idx-div-input">Valfri delning</label>
+                <input id="idx-div-input" type="text" inputmode="numeric" placeholder="t.ex. 17" value="${escHtml(idxDivDraft)}" style="${inCss}" />
+              </div>
+              <button type="button" class="btn-action" id="idx-div-go" style="height:46px;">Visa</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>Vinklar</span></div>
+            <div class="hint" style="margin-top:0;">Finaste steg (en tand på låshjulet): ${finest}. Alla hela multipler av ett steg kan nås.</div>
+            <div class="field" style="display:flex;gap:8px;align-items:flex-end;margin-top:12px;">
+              <div style="flex:1;">
+                <label for="idx-deg-input">Önskad vinkel (°)</label>
+                <input id="idx-deg-input" type="text" inputmode="decimal" placeholder="t.ex. 12,5" value="${escHtml(idxDegDraft)}" style="${inCss}" />
+              </div>
+              <button type="button" class="btn-action" id="idx-deg-go" style="height:46px;">Sök</button>
+            </div>
+          </div>
+          <div class="card" id="idx-orient">
+            <div class="card-title"><span>Orientering</span></div>
+            ${detail}
+            ${res.truncated ? `<p class="hint">Sökningen avbröts av tidsskäl, fler kombinationer kan finnas.</p>` : ""}
+          </div>
+          ${renderSuggestions()}
+          ${renderBestGears()}`;
+      }
+
+      const INDEX_MODULE = 0.8;
+      const SHAFT_D = 20;
+      const INPUT_D = 20;
+      const SPINDLE_D = 45;
+      const CLEAR_MM = 1;
+      let indexMsg = "";
+      let indexDraft = "";
+      let shaftMsg = "";
+      let shaftDraft = "";
+
+      function escHtml(t) {
+        return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+      }
+
+      function indexShaftList() {
+        return Array.isArray(state.indexShafts) ? state.indexShafts : [];
+      }
+
+      function indexGearList() {
+        return (Array.isArray(state.indexGears) ? state.indexGears : []).slice().sort((a, b) => a - b);
+      }
+
+      function renderIndex() {
+        const gears = indexGearList();
+        const shafts = indexShaftList();
+        const f = (v) => String(Number(v.toFixed(2))).replace(".", ",");
+        return `
+          <div class="topbar">
+            <button class="btn-back" id="back-home">← Tillbaka</button>
+            <div class="brand">Indexeringsapparat</div>
+          </div>
+          <div class="card">
+            <div class="card-title">
+              <span>Kugghjul · modul 0,8</span>
+              <span style="text-transform:none;">${gears.length} st</span>
+            </div>
+            <div class="field" style="display:flex;gap:8px;align-items:flex-end;">
+              <div style="flex:1;">
+                <label for="gear-input">Antal tänder</label>
+                <input id="gear-input" type="text" inputmode="numeric" placeholder="t.ex. 40" value="${escHtml(indexDraft)}" style="width:100%;height:46px;text-align:center;font-size:1.05rem;font-weight:700;color:var(--text);background:var(--surface-2);border:1px solid var(--border);border-radius:12px;" />
+              </div>
+              <button type="button" class="btn-action" id="gear-add" style="height:46px;">Lägg till</button>
+            </div>
+            ${indexMsg ? `<div class="status-line status-warn">${indexMsg}</div>` : ""}
+            ${gears.length ? `
+              <div class="hint">Tryck på ett kugghjul för att reservera det som output på spindeln. Tryck igen för att avmarkera.</div>
+              <div class="stack" style="margin-top:12px;">
+                ${gears.map((z) => `
+                  <div class="stat" data-gear-out="${z}" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;${state.indexOutput === z ? "border-color:var(--accent);background:var(--accent-soft);" : ""}">
+                    <div>
+                      <div class="stat-value">${z} tänder</div>${state.indexOutput === z ? `<div class="stat-sub" style="font-weight:700;">★ Spindel (output) – reserverad</div>` : ""}
+                      <div class="stat-sub">Delningsdiam. ${f(INDEX_MODULE * z)} mm · Ytterdiam. ${f(INDEX_MODULE * (z + 2))} mm</div>
+                    </div>
+                    <button type="button" class="btn-ghost" data-gear-del="${z}">Ta bort</button>
+                  </div>`).join("")}
+              </div>
+            ` : `<p class="hint">Inga kugghjul tillagda än.</p>`}
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Axlar</span>
+              <span style="text-transform:none;">${shafts.length} st</span>
+            </div>
+            <div class="field" style="display:flex;gap:8px;align-items:flex-end;">
+              <div style="flex:1;">
+                <label for="shaft-input">Namn (valfritt)</label>
+                <input id="shaft-input" type="text" maxlength="20" placeholder="t.ex. Axel A" value="${escHtml(shaftDraft)}" style="width:100%;height:46px;text-align:center;font-size:1.05rem;font-weight:700;color:var(--text);background:var(--surface-2);border:1px solid var(--border);border-radius:12px;" />
+              </div>
+              <button type="button" class="btn-action" id="shaft-add" style="height:46px;">Lägg till</button>
+            </div>
+            ${shaftMsg ? `<div class="status-line status-warn">${escHtml(shaftMsg)}</div>` : ""}
+            ${shafts.length ? `
+              <div class="stack" style="margin-top:12px;">
+                ${shafts.map((s) => `
+                  <div class="stat" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                    <div class="stat-value">${escHtml(s.name)}</div>
+                    <button type="button" class="btn-ghost" data-shaft-del="${escHtml(s.id)}">Ta bort</button>
+                  </div>`).join("")}
+              </div>
+            ` : `<p class="hint">Inga axlar tillagda än.</p>`}
+          </div>
+
+          ${renderIndexResults()}
+        `;
+      }
+
+      // --- Vyer ---
+      function renderHome() {
+        return `
+          <div class="topbar">
+            <div class="brand">Lars Unimatverkstad <span class="badge">Lokal</span></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Huvudmeny</div>
+            <div class="stack">
+              <button class="btn-primary" id="nav-speed-menu">
+                <span>Maskinhastighet</span>
+                <span>›</span>
+              </button>
+              <button class="btn-primary" id="nav-trig">
+                <span>Trigonometri</span>
+                <span>›</span>
+              </button>
+              <button class="btn-primary" id="nav-index">
+                <span>Indexeringsapparat</span>
+                <span>›</span>
+              </button>
+            </div>
+            <p class="hint">Fler verkstadsfunktioner kan läggas till under huvudmenyn vid behov.</p>
+          </div>
+        `;
+      }
+
+      function renderSpeedMenu() {
+        return `
+          <div class="topbar">
+            <button class="btn-back" id="back-home">← Tillbaka</button>
+            <div class="brand">Maskinhastighet</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Välj bearbetning</div>
+            <div class="stack">
+              <button class="btn-primary secondary" id="pick-turn">
+                <span>Svarva</span>
+                <span>1 mm / vevvarv</span>
+              </button>
+              <button class="btn-primary secondary" id="pick-mill">
+                <span>Fräsa</span>
+                <span>2 mm / vevvarv</span>
+              </button>
+              <button class="btn-primary secondary" id="pick-drill">
+                <span>Borra</span>
+                <span>Pinolmatning</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderCalculator() {
+        const calc = computeMachining();
+        const opLabels = { turn: "Svarva", mill: "Fräsa", drill: "Borra" };
+        const diamLabel = state.op === "turn" ? "Arbetsstyckets diameter (mm)" : "Verktygets diameter (mm)";
+        const showGearAndMic = state.op === "turn" || state.op === "mill";
+        const gearInfo = showGearAndMic ? getSelectedOrRecommendedGear(calc.targetRpm) : null;
+        const metro = computeMetronomeData(calc, gearInfo);
+
+        if (metroRunning) {
+          startOrUpdateMetronome(metro.intervalMs);
+        }
+
+        const pwmTip = showGearAndMic ? (() => {
+          const neededMotorRpm = Math.round(calc.targetRpm / gearInfo.gear.ratio);
+          const currentMotor = getActiveMotorRpm();
+          if (neededMotorRpm < MOTOR_MIN_RPM) {
+            return `PWM-varning: Växel ${gearInfo.gear.code} kräver ca ${neededMotorRpm} motor-RPM, under den praktiska gränsen ${MOTOR_MIN_RPM} RPM (kraftförlust och dålig kylning). Välj en lägre växel.`;
+          }
+          if (neededMotorRpm < currentMotor - 100) {
+            return `PWM-tips: Med växel ${gearInfo.gear.code}, sänk ZY6812 med PWM till ca ${neededMotorRpm} RPM för att nå ${calc.targetRpm} RPM på spindeln.`;
+          }
+          if (neededMotorRpm > currentMotor + 100) {
+            return `PWM-tips: Önskat varvtal kräver ~${neededMotorRpm} motor-RPM (över motorns kalibrerade max). Välj högre remväxel om möjligt.`;
+          }
+          return `PWM-tips: Växel ${gearInfo.gear.code} ger ca ${gearInfo.spindleRpm} RPM på spindeln vid ${currentMotor} motor-RPM.`;
+        })() : "";
+
+        return `
+          <div class="topbar">
+            <button class="btn-back" id="back-speed-menu">← Tillbaka</button>
+            <div class="brand">${opLabels[state.op]}</div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Inställningar</div>
+
+            <div class="field">
+              <label>Verktygets material</label>
+              <div class="seg">
+                <button type="button" class="${calc.tool === "hss" ? "active" : ""}" data-tool="hss">HSS</button>
+                <button type="button" class="${calc.tool === "silver" ? "active" : ""}" data-tool="silver">Silverstål</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="mat-select">Arbetsstyckets material</label>
+              <select id="mat-select">
+                ${MATERIALS.map((m) => `<option value="${m.id}" ${m.id === calc.mat.id ? "selected" : ""}>${m.name}</option>`).join("")}
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="diam-input">${diamLabel}</label>
+              <div class="stepper">
+                <button type="button" id="diam-dec">−</button>
+                <input id="diam-input" type="number" step="0.5" min="0.5" max="200" value="${calc.diam}" />
+                <button type="button" id="diam-inc">+</button>
+              </div>
+            </div>
+
+            ${state.op !== "turn" ? `
+              <div class="field">
+                <label for="flutes-input">Antal skär (z)</label>
+                <div class="stepper">
+                  <button type="button" id="flutes-dec">−</button>
+                  <input id="flutes-input" type="number" step="1" min="1" max="12" value="${calc.flutes}" />
+                  <button type="button" id="flutes-inc">+</button>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+
+          ${state.op !== "drill" ? `
+          <div class="card">
+            <div class="card-title">
+              <span>Skärdjup${state.op === "mill" ? " och skärbredd" : ""}</span>
+              <button type="button" class="btn-ghost" id="cut-reset">Standard</button>
+            </div>
+            <div class="field">
+              <label for="ap-input">${state.op === "turn" ? "Skärdjup (mm, radiellt per pass)" : "Skärdjup ap (mm, vertikalt)"}</label>
+              <div class="stepper">
+                <button type="button" id="ap-dec">−</button>
+                <input id="ap-input" type="number" step="0.1" min="0.05" value="${calc.doc}" />
+                <button type="button" id="ap-inc">+</button>
+              </div>
+            </div>
+            ${state.op === "mill" ? `
+              <div class="field">
+                <label for="ae-input">Skärbredd ae (mm, horisontellt)</label>
+                <div class="stepper">
+                  <button type="button" id="ae-dec">−</button>
+                  <input id="ae-input" type="number" step="0.5" min="0.05" value="${calc.ae}" />
+                  <button type="button" id="ae-inc">+</button>
+                </div>
+              </div>
+            ` : ""}
+            <div class="hint">Belastning ${Math.round(calc.load * 100)} % av standard · Vc ${fmtDelta(calc.kv)} · matning ${fmtDelta(calc.kf)}</div>
+            ${calc.warn ? `<div class="status-line status-warn">${calc.warn}</div>` : ""}
+          </div>
+          ` : ""}
+
+          <div class="card">
+            <div class="card-title">Rekommenderad data</div>
+            <div class="results-grid">
+              <div class="stat">
+                <div class="stat-label">Varvtal</div>
+                <div class="stat-value">${calc.targetRpm} RPM</div>
+                <div class="stat-sub">Vc ≈ ${calc.vc} m/min</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">${state.op === "drill" ? "Borrning" : "Skärdjup"}</div>
+                <div class="stat-value">${state.op === "drill" ? "Handmatning" : calc.doc + " mm"}</div>
+                <div class="stat-sub">${state.op === "drill" ? calc.mat.drillHint : "Konservativt för Unimat"}</div>
+              </div>
+              ${showGearAndMic ? `
+                <div class="stat">
+                  <div class="stat-label">Manuell matning (Vf)</div>
+                  <div class="stat-value">${metro.vf} mm/min</div>
+                  <div class="stat-sub">${metro.mmPerCrankRev} mm / helt vevvarv</div>
+                </div>
+                <div class="stat">
+                  <div class="stat-label">Vevhastighet</div>
+                  <div class="stat-value">${metro.crankRpm} varv/min</div>
+                  <div class="stat-sub">Metronom: ${metro.bpm} BPM</div>
+                </div>
+              ` : `
+                <div class="stat" style="grid-column: span 2;">
+                  <div class="stat-label">Rekommenderad matning (z = ${calc.flutes})</div>
+                  <div class="stat-value">${metro.vf} mm/min</div>
+                  <div class="stat-sub">${calc.mat.drillHint}</div>
+                </div>
+              `}
+            </div>
+
+            ${state.view === "calc" ? `
+              <div class="metro-row">
+                <button type="button" class="btn-action ${metroRunning ? "stop" : ""}" id="metro-toggle">${metroRunning ? "Stoppa matningsklick" : "Starta matningsklick"}</button>
+                <div id="metro-dot" class="pulse-dot"></div>
+                <div class="seg" style="flex:1; min-width:140px;">
+                  <button type="button" class="${state.metroMult === 0.5 ? "active" : ""}" data-mult="0.5">50% fart</button>
+                  <button type="button" class="${state.metroMult === 1 ? "active" : ""}" data-mult="1">100% fart</button>
+                </div>
+              </div>
+              <div class="metro-row">
+                <span style="font-size:0.85rem;color:var(--muted);">Volym</span>
+                <input type="range" id="metro-vol" min="0" max="100" step="5" value="${state.metroVolume}" style="flex:1;accent-color:var(--accent);" />
+                <span id="metro-vol-val" style="font-size:0.85rem;min-width:42px;text-align:right;">${state.metroVolume} %</span>
+              </div>
+              <div class="hint">${metro.pulseLabel} · ${metro.crankRpm} varv/min på veven · Varvtal: ${metro.effectiveRpm} RPM</div>
+            ` : ""}
+          </div>
+
+          ${showGearAndMic ? `
+            <div class="card" style="order:9">
+              <div class="card-title">
+                <span>Motorkalibrering (ZY6812 + PWM)</span>
+                <span id="motor-rpm-readout" style="color:var(--accent);">${getActiveMotorRpm()} RPM</span>
+              </div>
+
+              <div class="field">
+                <label>Signal-multiplikator för ZY6812</label>
+                <div class="seg three">
+                  <button type="button" class="${state.micPulseFactor === 1 ? "active" : ""}" data-factor="1">1× Axel</button>
+                  <button type="button" class="${state.micPulseFactor === 7 ? "active" : ""}" data-factor="7">7× Kollektor</button>
+                  <button type="button" class="${state.micPulseFactor === 12 ? "active" : ""}" data-factor="12">12× Kollektor</button>
+                </div>
+              </div>
+
+              <div class="metro-row">
+                <button type="button" class="btn-action" id="mic-toggle">${micListening ? "Stoppa mikrofon" : "Lyssna med mikrofon"}</button>
+                <button type="button" class="btn-ghost" id="mic-lock">${micLocked ? "Låst ✓" : "Lås värde"}</button>
+              </div>
+              <div id="mic-status" class="status-line ${micStatusClass}">${micStatusMsg}</div>
+
+              <div class="field" style="margin-top:12px;">
+                <label for="motor-rpm-input">Motorns max-RPM vid full gas (kalibrera här)</label>
+                <div class="stepper">
+                  <button type="button" id="motor-dec">−</button>
+                  <input id="motor-rpm-input" type="number" step="50" min="1000" max="3800" value="${getActiveMotorRpm()}" />
+                  <button type="button" id="motor-inc">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" id="gear-section">
+              <div class="card-title">
+                <span>Växellåda · ${state.op === "turn" ? "Svarv" : "Fräs"}</span>
+                <span style="color:var(--ok);">${gearInfo.spindleRpm} RPM</span>
+              </div>
+
+              <label class="check-row">
+                <input type="checkbox" id="sync-metro-check" ${state.syncMetroToGear ? "checked" : ""} />
+                <span>Anpassa matningsmetronom till vald växels verkliga RPM</span>
+              </label>
+
+              ${gearInfo.gear.belts ? renderBeltSvg(gearInfo.gear, gearInfo.spindleRpm, getActiveMotorRpm()) : ""}
+              <div class="hint">${pwmTip}</div>
+
+              <div class="gear-grid">
+                ${getAvailableGears().map((g) => {
+                  const plan = gearPlan(g, calc.targetRpm);
+                  const isRec = g.id === gearInfo.recommendedId;
+                  const isSel = g.id === gearInfo.gear.id;
+                  return `
+                    <button type="button" class="gear-item ${isRec ? "recommended" : ""} ${isSel ? "selected" : ""}" data-gear-id="${g.id}">
+                      <div class="gear-top">
+                        <span>${g.code}</span>
+                        <span>${plan.spindle} RPM</span>
+                      </div>
+                      <div class="gear-meta">Motor ${plan.motor} RPM · ${plan.pct} % av kalibrerat max</div>
+                      <div class="gear-meta" style="${isRec ? "color:var(--ok);font-weight:700;" : !plan.feasible ? "color:var(--warn);" : ""}">${isRec ? "★ Rekommenderad · " : ""}${plan.feasible ? g.note : "Når ej målet · " + g.note}</div>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          ` : ""}
+        `;
+      }
+
+      function updateGearSectionUI() {
+        if (state.view !== "calc" || (state.op !== "turn" && state.op !== "mill")) return;
+        if (!document.getElementById("gear-section")) return;
+        render();
+      }
+
+      function render() {
+        const root = document.getElementById("app");
+        if (!root) return;
+        if (state.view === "home") root.innerHTML = renderHome();
+        else if (state.view === "trig") root.innerHTML = renderTrig();
+        else if (state.view === "index") root.innerHTML = renderIndex();
+        else if (state.view === "speed_menu") root.innerHTML = renderSpeedMenu();
+        else root.innerHTML = renderCalculator();
+        bindEvents();
+      }
+
+      function bindEvents() {
+        const byId = (id) => document.getElementById(id);
+
+        document.querySelectorAll("[data-idx-div]").forEach((btn) => {
+          btn.onclick = () => {
+            idxSel = { kind: "div", value: Number(btn.getAttribute("data-idx-div")), alt: 0 };
+            idxDivDraft = String(idxSel.value);
+            render();
+            scrollOrient();
+          };
+        });
+        document.querySelectorAll("[data-idx-alt]").forEach((btn) => {
+          btn.onclick = () => { idxSel.alt = Number(btn.getAttribute("data-idx-alt")); render(); scrollOrient(); };
+        });
+        if (byId("best-go")) {
+          byId("best-go").onclick = () => {
+            byId("best-go").textContent = "Beräknar…";
+            setTimeout(() => {
+              idxBest = { key: bestKey(), list: suggestBestGears() };
+              render();
+            }, 30);
+          };
+        }
+        if (byId("sug-go")) {
+          byId("sug-go").onclick = () => {
+            byId("sug-go").textContent = "Söker…";
+            setTimeout(() => {
+              idxSug = { key: sugKey(), list: suggestForDiv(idxSel.value) };
+              render();
+            }, 30);
+          };
+        }
+        document.querySelectorAll("[data-sug-add]").forEach((btn) => {
+          btn.onclick = () => {
+            const add = btn.getAttribute("data-sug-add").split(",").map(Number);
+            state.indexGears = [...new Set([...indexGearList(), ...add])].sort((a, b) => a - b);
+            saveState(state);
+            render();
+            scrollOrient();
+          };
+        });
+        const idxDivInput = byId("idx-div-input");
+        if (idxDivInput) {
+          idxDivInput.oninput = () => { idxDivDraft = idxDivInput.value; };
+          idxDivInput.onkeydown = (e) => { if (e.key === "Enter") { const b = byId("idx-div-go"); if (b) b.click(); } };
+        }
+        if (byId("idx-div-go")) {
+          byId("idx-div-go").onclick = () => {
+            const n = Number(String(idxDivDraft).trim());
+            if (Number.isInteger(n) && n >= 2) { idxSel = { kind: "div", value: n, alt: 0 }; render(); scrollOrient(); }
+          };
+        }
+        const idxDegInput = byId("idx-deg-input");
+        if (idxDegInput) {
+          idxDegInput.oninput = () => { idxDegDraft = idxDegInput.value; };
+          idxDegInput.onkeydown = (e) => { if (e.key === "Enter") { const b = byId("idx-deg-go"); if (b) b.click(); } };
+        }
+        if (byId("idx-deg-go")) {
+          byId("idx-deg-go").onclick = () => {
+            const d = parseFloat(String(idxDegDraft).replace(",", "."));
+            if (isFinite(d) && d > 0 && d < 360) { idxSel = { kind: "deg", value: d, alt: 0 }; render(); scrollOrient(); }
+          };
+        }
+
+        const shaftInput = byId("shaft-input");
+        if (shaftInput) {
+          shaftInput.oninput = () => { shaftDraft = shaftInput.value; };
+          shaftInput.onkeydown = (e) => {
+            if (e.key === "Enter") { const b = byId("shaft-add"); if (b) b.click(); }
+          };
+        }
+        if (byId("shaft-add")) {
+          byId("shaft-add").onclick = () => {
+            const list = indexShaftList();
+            let name = String(shaftDraft).trim();
+            if (!name) {
+              let n = list.length + 1;
+              while (list.some((s) => s.name === "Axel " + n)) n++;
+              name = "Axel " + n;
+            }
+            if (list.some((s) => s.name.toLowerCase() === name.toLowerCase())) {
+              shaftMsg = "En axel som heter " + name + " finns redan.";
+            } else {
+              state.indexShafts = [...list, { id: "s" + Date.now().toString(36), name }];
+              shaftMsg = "";
+              shaftDraft = "";
+              saveState(state);
+            }
+            render();
+          };
+        }
+        document.querySelectorAll("[data-shaft-del]").forEach((btn) => {
+          btn.onclick = () => {
+            const id = btn.getAttribute("data-shaft-del");
+            state.indexShafts = indexShaftList().filter((s) => s.id !== id);
+            saveState(state);
+            render();
+          };
+        });
+
+        const gearInput = byId("gear-input");
+        if (gearInput) {
+          gearInput.oninput = () => { indexDraft = gearInput.value; };
+          gearInput.onkeydown = (e) => {
+            if (e.key === "Enter") { const b = byId("gear-add"); if (b) b.click(); }
+          };
+        }
+        if (byId("gear-add")) {
+          byId("gear-add").onclick = () => {
+            const z = Number(String(indexDraft).trim().replace(",", "."));
+            const list = indexGearList();
+            if (!Number.isInteger(z) || z < 8 || z > 110) {
+              indexMsg = "Ange antal tänder som ett heltal mellan 8 och 110.";
+            } else if (list.includes(z)) {
+              indexMsg = "Ett kugghjul med " + z + " tänder finns redan.";
+            } else {
+              state.indexGears = [...list, z].sort((a, b) => a - b);
+              indexMsg = "";
+              indexDraft = "";
+              saveState(state);
+            }
+            render();
+          };
+        }
+        document.querySelectorAll("[data-gear-out]").forEach((el) => {
+          el.onclick = () => {
+            const z = Number(el.getAttribute("data-gear-out"));
+            state.indexOutput = state.indexOutput === z ? null : z;
+            saveState(state);
+            render();
+          };
+        });
+        document.querySelectorAll("[data-gear-del]").forEach((btn) => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            const z = Number(btn.getAttribute("data-gear-del"));
+            if (state.indexOutput === z) state.indexOutput = null;
+            state.indexGears = indexGearList().filter((g) => g !== z);
+            saveState(state);
+            render();
+          };
+        });
+
+        if (byId("nav-index")) {
+          byId("nav-index").onclick = () => { state.view = "index"; saveState(state); render(); };
+        }
+
+        if (byId("nav-trig")) {
+          byId("nav-trig").onclick = () => { state.view = "trig"; saveState(state); render(); };
+        }
+
+        document.querySelectorAll("[data-tri]").forEach((inp) => {
+          inp.oninput = () => {
+            state[inp.getAttribute("data-tri")] = inp.value;
+            saveState(state);
+            const o = byId("tri-out");
+            if (o) o.innerHTML = renderTriOut();
+          };
+        });
+        if (byId("tri-clear")) {
+          byId("tri-clear").onclick = () => {
+            state.triT = ""; state.triA = ""; state.triB = ""; state.triC = "";
+            saveState(state);
+            render();
+          };
+        }
+
+        if (byId("nav-speed-menu")) {
+          byId("nav-speed-menu").onclick = () => { state.view = "speed_menu"; saveState(state); render(); };
+        }
+        if (byId("back-home")) {
+          byId("back-home").onclick = () => { stopMetronome(); stopMic(); state.view = "home"; saveState(state); render(); };
+        }
+        if (byId("back-speed-menu")) {
+          byId("back-speed-menu").onclick = () => {
+            stopMetronome();
+            stopMic();
+            state.view = "speed_menu";
+            saveState(state);
+            render();
+          };
+        }
+
+        ["turn", "mill", "drill"].forEach((op) => {
+          const btn = byId("pick-" + op);
+          if (btn) {
+            btn.onclick = () => {
+              state.op = op;
+              state.selectedGearId = null;
+              state.view = "calc";
+              saveState(state);
+              render();
+            };
+          }
+        });
+
+        document.querySelectorAll("[data-tool]").forEach((btn) => {
+          btn.onclick = () => {
+            state.byOp[state.op].tool = btn.getAttribute("data-tool");
+            state.selectedGearId = null;
+            saveState(state);
+            render();
+          };
+        });
+
+        const matSel = byId("mat-select");
+        if (matSel) {
+          matSel.onchange = () => {
+            state.byOp[state.op].mat = matSel.value;
+            state.byOp[state.op].ap = null;
+            state.byOp[state.op].ae = null;
+            state.selectedGearId = null;
+            saveState(state);
+            render();
+          };
+        }
+
+        const diamInput = byId("diam-input");
+        const setDiam = (val) => {
+          const num = Math.max(0.5, Math.min(200, Number(val) || 1));
+          state.byOp[state.op].diam = Number(num.toFixed(2));
+          state.selectedGearId = null;
+          saveState(state);
+          render();
+        };
+        if (diamInput) diamInput.onchange = () => setDiam(diamInput.value);
+        if (byId("diam-dec")) byId("diam-dec").onclick = () => setDiam(state.byOp[state.op].diam - 0.5);
+        if (byId("diam-inc")) byId("diam-inc").onclick = () => setDiam(state.byOp[state.op].diam + 0.5);
+
+        const flutesInput = byId("flutes-input");
+        const setFlutes = (val) => {
+          const num = Math.max(1, Math.min(12, Math.round(Number(val) || 1)));
+          state.byOp[state.op].flutes = num;
+          saveState(state);
+          render();
+        };
+        if (flutesInput) flutesInput.onchange = () => setFlutes(flutesInput.value);
+        if (byId("flutes-dec")) byId("flutes-dec").onclick = () => setFlutes(state.byOp[state.op].flutes - 1);
+        if (byId("flutes-inc")) byId("flutes-inc").onclick = () => setFlutes(state.byOp[state.op].flutes + 1);
+
+        const setCut = (key, val) => {
+          const c = computeMachining();
+          const max = key === "ap" ? (state.op === "turn" ? Math.max(0.1, c.diam / 2) : 20) : c.diam;
+          const num = Math.max(0.05, Math.min(max, Number(val) || 0.05));
+          state.byOp[state.op][key] = Number(num.toFixed(2));
+          state.selectedGearId = null;
+          saveState(state);
+          render();
+        };
+        [["ap", 0.1], ["ae", 0.5]].forEach(([k, step]) => {
+          const inp = byId(k + "-input");
+          if (inp) inp.onchange = () => setCut(k, inp.value);
+          if (byId(k + "-dec")) byId(k + "-dec").onclick = () => setCut(k, (k === "ap" ? computeMachining().doc : computeMachining().ae) - step);
+          if (byId(k + "-inc")) byId(k + "-inc").onclick = () => setCut(k, (k === "ap" ? computeMachining().doc : computeMachining().ae) + step);
+        });
+        if (byId("cut-reset")) {
+          byId("cut-reset").onclick = () => {
+            state.byOp[state.op].ap = null;
+            state.byOp[state.op].ae = null;
+            state.selectedGearId = null;
+            saveState(state);
+            render();
+          };
+        }
+
+        document.querySelectorAll("[data-mult]").forEach((btn) => {
+          btn.onclick = () => {
+            state.metroMult = Number(btn.getAttribute("data-mult"));
+            saveState(state);
+            render();
+          };
+        });
+
+        if (byId("metro-toggle")) {
+          byId("metro-toggle").onclick = () => {
+            const calc = computeMachining();
+            const gearInfo = state.op === "drill" ? null : getSelectedOrRecommendedGear(calc.targetRpm);
+            const metro = computeMetronomeData(calc, gearInfo);
+            toggleMetronome(metro.intervalMs);
+          };
+        }
+
+        document.querySelectorAll("[data-factor]").forEach((btn) => {
+          btn.onclick = () => {
+            state.micPulseFactor = Number(btn.getAttribute("data-factor"));
+            saveState(state);
+            render();
+          };
+        });
+
+        if (byId("mic-toggle")) byId("mic-toggle").onclick = () => startMicCalibration();
+
+        const volSlider = byId("metro-vol");
+        if (volSlider) {
+          volSlider.oninput = () => {
+            state.metroVolume = Number(volSlider.value);
+            const lbl = byId("metro-vol-val");
+            if (lbl) lbl.textContent = state.metroVolume + " %";
+          };
+          volSlider.onchange = () => {
+            saveState(state);
+            playClick();
+          };
+        }
+
+        if (byId("mic-lock")) {
+          byId("mic-lock").onclick = () => {
+            micLocked = !micLocked;
+            if (micLocked) {
+              micStatusMsg = `Låst på ${getActiveMotorRpm()} RPM.`;
+              micStatusClass = "status-ok";
+            } else {
+              micStatusMsg = micListening ? "Upplåst – lyssnar igen." : "Upplåst.";
+              micStatusClass = "";
+            }
+            render();
+          };
+        }
+
+        const motorInput = byId("motor-rpm-input");
+        const setMotorRpm = (val) => {
+          micLocked = true;
+          const clamped = Math.max(MOTOR_MIN_RPM, Math.min(3800, Math.round((Number(val) || 2700) / 10) * 10));
+          state.manualMotorRpm = clamped;
+          detectedMotorRpm = clamped;
+          saveState(state);
+          render();
+        };
+        if (motorInput) motorInput.onchange = () => setMotorRpm(motorInput.value);
+        if (byId("motor-dec")) byId("motor-dec").onclick = () => setMotorRpm(getActiveMotorRpm() - 50);
+        if (byId("motor-inc")) byId("motor-inc").onclick = () => setMotorRpm(getActiveMotorRpm() + 50);
+
+        const slowCheck = byId("slow-speed-check");
+        if (slowCheck) {
+          slowCheck.onchange = () => {
+            state.includeSlowSpeed = slowCheck.checked;
+            state.selectedGearId = null;
+            saveState(state);
+            render();
+          };
+        }
+
+        const syncCheck = byId("sync-metro-check");
+        if (syncCheck) {
+          syncCheck.onchange = () => {
+            state.syncMetroToGear = syncCheck.checked;
+            saveState(state);
+            render();
+          };
+        }
+
+        document.querySelectorAll("[data-gear-id]").forEach((btn) => {
+          btn.onclick = () => {
+            state.selectedGearId = btn.getAttribute("data-gear-id");
+            saveState(state);
+            render();
+          };
+        });
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
